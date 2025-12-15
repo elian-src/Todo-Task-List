@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task List</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <button onclick="showTasks()">Refresh Tasks</button>
+    <div class="container">
+        <h2>Task List</h2>
+        <ul id="taskList"></ul>
+
+        <form action="">
+            <div>
+                <label for="taskname">Name this task</label>
+                <input type="text" name="taskname" id="taskname">
+            </div>
+            <div>
+                <label for="taskdeadline">Enter the deadline for this task</label>
+                <input type="date" name="taskdeadline" id="taskdeadline">
+            </div>
+            <div>
+                <label for="taskdifficulty">How hard is this task?</label>
+                <select name="taskdifficulty" id="taskdifficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <div>
+                <button onclick="addTask()" id="submitBtn">Add Task</button>
+            </div>
+        </form>
+
+        <script>
+            function addTask() {
+                const name = document.getElementById("taskname").value;
+                const deadline = document.getElementById("taskdeadline").value;
+                const difficulty = document.getElementById("taskdifficulty").value;
+
+                if (name === "" || deadline === "" || difficulty === "") {
+                    alert("Please fill all fields");
+                    return;
+                }
+
+                let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+                if (indexEdit !== null) {
+                    tasks[indexEdit] = {
+                        name: name,
+                        deadline: deadline,
+                        difficulty: difficulty
+                    };
+                    indexEdit = null;
+                    document.getElementById("submitBtn").textContent = "Add Task";
+                } else {
+                    tasks.push({
+                        name: name,
+                        deadline: deadline,
+                        difficulty: difficulty
+                    });
+                }
+
+                localStorage.setItem("tasks", JSON.stringify(tasks));
+
+                document.getElementById("taskname").value = "";
+                document.getElementById("taskdeadline").value = "";
+                document.getElementById("taskdifficulty").value = "";
+
+                showTasks();
+            }
+
+            function showTasks() {
+                const list = document.getElementById("taskList");
+                list.innerHTML = "";
+
+                let tasks = JSON.parse(localStorage.getItem("tasks")) ?? [];
+
+                tasks.forEach((task, index) => {
+                    list.innerHTML += `
+                <li>
+                    <strong>${task.name}</strong><br>
+                    Deadline: ${task.deadline}<br>
+                    Difficulty: ${task.difficulty}<br><br>
+
+                    <button onclick="editTask(${index})">Edit</button>
+                    <button onclick="deleteTask(${index})">Delete</button>
+                </li><br>
+            `;
+                });
+
+            }
+
+            showTasks();
+
+            let indexEdit = null;
+
+            function editTask(index) {
+                let tasks = JSON.parse(localStorage.getItem("tasks"));
+
+                document.querySelector('input[name="taskname"]').value = tasks[index].name;
+                document.querySelector('input[name="taskdeadline"]').value = tasks[index].deadline;
+                document.querySelector('select[name="taskdifficulty"]').value = tasks[index].difficulty;
+
+                indexEdit = index;
+                document.getElementById("submitBtn").textContent = "Update Task";
+            }
+
+            function deleteTask(index) {
+                let tasks = JSON.parse(localStorage.getItem("tasks"));
+
+                tasks.splice(index, 1);
+
+                localStorage.setItem("tasks", JSON.stringify(tasks));
+
+                showTasks();
+            }
+        </script>
+
+    </div>
+</body>
+
+</html>
